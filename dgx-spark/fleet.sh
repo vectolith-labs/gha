@@ -16,7 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # ---------------------------------------------------------------------------
 # Fleet configuration (edit these)
 # ---------------------------------------------------------------------------
-GHA_URL="https://github.com/ggml-org"
+GHA_URL="https://github.com/vectolith-labs"
 GHA_RUNNER_GROUP="ggml-ci"
 
 # Runner instance names

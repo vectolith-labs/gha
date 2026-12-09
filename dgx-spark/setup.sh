@@ -8,7 +8,7 @@ set -euo pipefail
 #   ./setup.sh <GHA_URL> <GHA_TOKEN> <RUNNER_GROUP> <INSTANCE_NAME> [--cpu-range=RANGE] [--memory=SIZE] [--labels=LABELS]
 #
 # Example:
-#   ./setup.sh https://github.com/ggml-org AAPGFACIPBXWA... self-hosted runner-1 --cpu-range=0-3 --memory=16g --labels=linux,gpu
+#   ./setup.sh https://github.com/vectolith-labs AAPGFACIPBXWA... self-hosted runner-1 --cpu-range=0-3 --memory=16g --labels=linux,gpu
 #
 # --cpu-range uses Docker's --cpuset-cpus, which pins the container to specific
 # host cores.  Inside the container, nproc, lscpu, etc. will report only the

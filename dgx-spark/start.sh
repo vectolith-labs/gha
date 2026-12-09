@@ -9,7 +9,7 @@ set -euo pipefail
 #
 # Environment variables (passed at runtime via `docker run -e`):
 #   GHA_TOKEN        — GitHub Actions org registration token
-#   GHA_URL          — GitHub org/repo URL (e.g. https://github.com/ggml-org)
+#   GHA_URL          — GitHub org/repo URL (e.g. https://github.com/vectolith-labs)
 #   GHA_RUNNER_GROUP — Runner group name
 #   RUNNER_NAME      — Unique runner name/label
 ###############################################################################
