@@ -1,0 +1,18 @@
+# A small fleet of ephemeral Ubuntu 26.04 runners.
+# Mint a fresh registration token, export it, then scale out:
+#   gh api -X POST repos/OWNER/REPO/actions/runners/registration-token --jq .token
+#   REPO_URL=https://github.com/OWNER/REPO RUNNER_TOKEN=xxx docker compose up -d --scale runner=4
+services:
+  runner:
+    build: .
+    image: vectolith-labs/gha-ubuntu26:latest
+    restart: unless-stopped
+    environment:
+      REPO_URL: ${REPO_URL:?set REPO_URL}
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?set RUNNER_TOKEN}
+      LABELS: ${LABELS:-self-hosted,linux,x64,ubuntu-26.04}
+      GH_TOKEN: ${GH_TOKEN:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    security_opt:
+      - seccomp:unconfined

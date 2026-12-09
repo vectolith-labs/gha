@@ -1,0 +1,27 @@
+name: self-hosted-smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  ubuntu26:
+    # matches install-runner.sh / start.sh default LABELS
+    runs-on: [self-hosted, linux, x64, ubuntu-26.04]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Identify the host
+        run: |
+          . /etc/os-release
+          echo "running on $PRETTY_NAME"
+          uname -a
+          test "${VERSION_ID}" = "26.04"
+
+      - name: Toolchain available
+        run: |
+          python3 --version
+          cmake --version | head -1
+          gcc --version | head -1
+          git --version
