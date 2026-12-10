@@ -7,8 +7,7 @@ turns a box you own into a runner with a predictable label set.
 Default labels: `self-hosted, linux, x64, ubuntu-26.04`
 Runner version is pinned to 2.338.2 in both `install-runner.sh` and `Dockerfile`.
 
-Not part of the upstream ggml-org/gha mirror - this directory is maintained by
-Vectolith Labs.
+This runner definition is maintained by Vectolith Labs.
 
 ## Native install
 
@@ -36,7 +35,13 @@ long-lived fleet use a GitHub App installation token instead of a PAT.
       build:
         runs-on: [self-hosted, linux, x64, ubuntu-26.04]
         steps:
-          - uses: actions/checkout@v4
+          - name: Checkout source
+            shell: bash
+            run: |
+              git init .
+              git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+              git fetch --depth=1 origin "${GITHUB_SHA}"
+              git checkout --detach FETCH_HEAD
 
 `example-workflow.yml` is a ready-made smoke test that asserts the host really
 is 26.04 and that the toolchain is present.
