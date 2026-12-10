@@ -10,7 +10,13 @@ jobs:
     # matches install-runner.sh / start.sh default LABELS
     runs-on: [self-hosted, linux, x64, ubuntu-26.04]
     steps:
-      - uses: actions/checkout@v4
+          - name: Checkout source
+            shell: bash
+            run: |
+              git init .
+              git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+              git fetch --depth=1 origin "${GITHUB_SHA}"
+              git checkout --detach FETCH_HEAD
 
       - name: Identify the host
         run: |
