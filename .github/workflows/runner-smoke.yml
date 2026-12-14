@@ -1,0 +1,57 @@
+name: Self-hosted runner smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-smoke:
+    runs-on: [self-hosted, linux, ubuntu-26.04, gha]
+    timeout-minutes: 10
+    steps:
+      - name: Verify operating system and architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "${VERSION_ID}" = "26.04"
+          case "$(uname -m)" in
+            x86_64|aarch64|arm64) ;;
+            *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+          esac
+          printf 'OS=%s\nARCH=%s\nKERNEL=%s\n' "$PRETTY_NAME" "$(uname -m)" "$(uname -r)"
+          test "$(ps -p 1 -o comm= | xargs)" = "systemd"
+
+      - name: Verify runner toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          for tool in git curl jq cmake ninja python3 node npm; do
+            command -v "$tool"
+            "$tool" --version 2>/dev/null | head -n 1 || true
+          done
+
+      - name: Verify CPU-only operation
+        shell: bash
+        run: |
+          set -euo pipefail
+          if command -v nvidia-smi >/dev/null 2>&1; then
+            nvidia-smi || true
+          else
+            echo "NVIDIA GPU tooling absent; CPU-only runner path confirmed"
+          fi
+          if [ -e /dev/kvm ]; then
+            echo "/dev/kvm present"
+          else
+            echo "/dev/kvm absent; runner smoke test does not require KVM"
+          fi
+
+      - name: Verify runner service identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'RUNNER_NAME=%s\n' "${RUNNER_NAME:-unknown}"
+          printf 'RUNNER_OS=%s\nRUNNER_ARCH=%s\n' "$RUNNER_OS" "$RUNNER_ARCH"
+          test "$RUNNER_OS" = "Linux"
