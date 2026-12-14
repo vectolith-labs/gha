@@ -12,7 +12,7 @@
 #
 # The registration token is one-shot and expires after an hour; mint it
 # immediately before running this, e.g.
-#   gh api -X POST repos/OWNER/REPO/actions/runners/registration-token --jq .token
+#   gh api -X POST orgs/ORG/actions/runners/registration-token --jq .token
 # Already-configured runners keep their registration, so a re-run without a token
 # only refreshes binaries and the toolchain.
 set -euo pipefail
@@ -21,8 +21,17 @@ RUNNER_VERSION="${RUNNER_VERSION:-2.338.2}"
 RUNNER_USER="${RUNNER_USER:-ghrunner}"
 RUNNER_DIR="${RUNNER_DIR:-/opt/actions-runner}"
 RUNNER_NAME="${RUNNER_NAME:-$(hostname)-ubuntu26}"
-LABELS="${LABELS:-self-hosted,linux,x64,ubuntu-26.04}"
 NODE_MAJOR="${NODE_MAJOR:-26}"
+
+case "$(uname -m)" in
+  x86_64) RUNNER_ARCH="x64"; ARCH_LABEL="x64" ;;
+  aarch64|arm64) RUNNER_ARCH="arm64"; ARCH_LABEL="arm64" ;;
+  *)
+    echo "ERROR: unsupported host architecture: $(uname -m)" >&2
+    exit 1
+    ;;
+esac
+LABELS="${LABELS:-self-hosted,linux,ubuntu-26.04,gha,${ARCH_LABEL}}"
 
 [ "$(id -u)" -eq 0 ] || { echo "run as root (sudo)" >&2; exit 1; }
 
@@ -37,11 +46,12 @@ if [ "$(ps -p 1 -o comm=)" != "systemd" ]; then
   exit 1
 fi
 
-# /dev/kvm: the vm sandbox needs hardware virtualization passed through to this host.
+# KVM is optional for the runner. Workflows that require hardware virtualization
+# must check for it themselves; ordinary CPU-only jobs remain supported.
 if [ -e /dev/kvm ]; then
   echo "kvm: /dev/kvm present"
 else
-  echo "WARNING: /dev/kvm is missing - the vm sandbox will not start until virtualization is enabled for this host" >&2
+  echo "kvm: absent (optional; CPU-only jobs are supported)"
 fi
 
 apt-get update -qq
@@ -68,9 +78,10 @@ fi
 
 mkdir -p "$RUNNER_DIR"
 curl -fsSL -o /tmp/runner.tar.gz \
-  "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
+  "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-${RUNNER_ARCH}-${RUNNER_VERSION}.tar.gz"
 tar -xzf /tmp/runner.tar.gz -C "$RUNNER_DIR"
 rm -f /tmp/runner.tar.gz
+"$RUNNER_DIR/bin/installdependencies.sh"
 chown -R "$RUNNER_USER":"$RUNNER_USER" "$RUNNER_DIR"
 
 if [ -n "${RUNNER_TOKEN:-}" ]; then
