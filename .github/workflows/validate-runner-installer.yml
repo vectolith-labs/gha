@@ -1,0 +1,47 @@
+name: Validate runner installer
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "ubuntu-26.04/install-runner.sh"
+      - ".github/workflows/validate-runner-installer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify GitHub-hosted image
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "${VERSION_ID}" = "26.04"
+          test "$(uname -m)" = "x86_64"
+          printf 'Validated on %s (%s)\n' "$PRETTY_NAME" "$(uname -m)"
+
+      - name: Check installer syntax
+        shell: bash
+        run: bash -n ubuntu-26.04/install-runner.sh
+
+      - name: Check installer invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          script=ubuntu-26.04/install-runner.sh
+          grep -Fq 'ubuntu-26.04' "$script"
+          grep -Fq 'RUNNER_ARCH="x64"' "$script"
+          grep -Fq 'RUNNER_ARCH="arm64"' "$script"
+          grep -Fq 'CPU-only jobs are supported' "$script"
+          if grep -Eq -- '--ephemeral' "$script"; then
+            echo "Persistent runner installer must not use --ephemeral" >&2
+            exit 1
+          fi
