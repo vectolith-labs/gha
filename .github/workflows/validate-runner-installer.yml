@@ -41,7 +41,7 @@ jobs:
           grep -Fq 'RUNNER_ARCH="x64"' "$script"
           grep -Fq 'RUNNER_ARCH="arm64"' "$script"
           grep -Fq 'CPU-only jobs are supported' "$script"
-          if grep -Eq -- '--ephemeral' "$script"; then
+          if grep -Ev '^[[:space:]]*#' "$script" | grep -Eq -- '--ephemeral'; then
             echo "Persistent runner installer must not use --ephemeral" >&2
             exit 1
           fi
