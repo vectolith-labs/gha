@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   runner-smoke:
-    runs-on: [self-hosted, linux, ubuntu-26.04, gha]
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - name: Verify operating system and architecture
